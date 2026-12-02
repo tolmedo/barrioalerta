@@ -5,7 +5,7 @@ import type { Vecino } from './Vecino.js';
 
 /**
  * Algo relevante que le pasó a un incidente. El agregado los acumula y el servicio de aplicación
- * los publica después de guardar (Observer → suscripción a eventos, C10). Así el dominio no conoce
+ * los publica después de guardar (Observer: suscripción a eventos). Así el dominio no conoce
  * a quienes reaccionan (notificaciones).
  *
  * Se referencia al incidente (y no solo a su id) porque los eventos se crean antes de persistir,

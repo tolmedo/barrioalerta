@@ -32,12 +32,11 @@ export class ContextoAsignacion {
 }
 
 /**
- * Patrón Strategy (C06 · PATRON STRATEGY): los dos algoritmos con puntaje entre 0 y 1 que pide la
- * E2 del enunciado. Agregar un criterio nuevo es agregar una implementación, sin tocar las
- * existentes (OCP). No confundir con State (C13): el incidente no cambia de algoritmo solo, lo
+ * Patrón Strategy: los dos algoritmos de asignación, cada uno con un puntaje entre 0 y 1. Agregar un criterio nuevo es agregar una implementación, sin tocar las
+ * existentes (OCP). No confundir con State: el incidente no cambia de algoritmo solo, lo
  * elige el operador.
  *
- * Pendiente H2 (I3): AsignacionPorCercania y AsignacionPorMenorCarga.
+ * Pendiente: AsignacionPorCercania y AsignacionPorMenorCarga.
  */
 export interface EstrategiaAsignacion {
   readonly nombre: string;

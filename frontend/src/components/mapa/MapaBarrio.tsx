@@ -2,11 +2,10 @@ import { Box, Typography } from '@mui/material'
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet'
 
 /** UTN FRBA, sede Medrano: centro del área de la demo (Almagro, Balvanera, Boedo). */
-const UTN_MEDRANO: [number, number] = [-34.5986, -58.4202]
+export const UTN_MEDRANO: [number, number] = [-34.5986, -58.4202]
 
 /**
- * Mapa base. TODO H1: reemplazar las teselas online de OpenStreetMap por un
- * extracto local de CABA en PMTiles para que la demo funcione sin internet.
+ * Mapa base. Usa las teselas online de OpenStreetMap: la demo necesita conexión a internet.
  */
 export function MapaBarrio() {
   return (

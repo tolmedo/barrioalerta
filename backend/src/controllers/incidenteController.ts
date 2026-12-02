@@ -4,8 +4,14 @@ import * as service from '../services/incidenteService.js';
 
 const getIncidentes: RequestHandler = async (req, res, next) => {
   try {
-    const estado = typeof req.query.estado === 'string' ? req.query.estado : undefined;
-    res.json(await service.getIncidentes(estado));
+    const { estado, reportanteId, cuadrillaId } = req.query;
+    res.json(
+      await service.getIncidentes({
+        estado: typeof estado === 'string' ? estado : undefined,
+        reportanteId,
+        cuadrillaId,
+      }),
+    );
   } catch (e) { next(e); }
 };
 

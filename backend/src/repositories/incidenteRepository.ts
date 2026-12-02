@@ -27,7 +27,8 @@ const RELACIONES_INCIDENTE = {
   evidencias: { autor: RELACIONES_USUARIO },
 } as const;
 
-const ORDEN_HISTORIAL = { historial: { orden: 'ASC' } } as const;
+// Sin orden explícito, PostgreSQL puede devolver el historial y las fotos mezclados.
+const ORDEN_REGISTROS = { historial: { orden: 'ASC' }, evidencias: { id: 'ASC' } } as const;
 
 const aIncidente = async (fila: IncidenteFila): Promise<Incidente> =>
   Incidente.reconstituir({
@@ -55,20 +56,30 @@ const aIncidente = async (fila: IncidenteFila): Promise<Incidente> =>
     ),
   });
 
+export interface FiltrosIncidente {
+  estado?: string;
+  reportanteId?: number;
+  cuadrillaId?: number;
+}
+
 /** `estado` filtra por la columna desnormalizada, sin recorrer el historial. */
-export const getAll = async (filtros: { estado?: string } = {}) =>
+export const getAll = async ({ estado, reportanteId, cuadrillaId }: FiltrosIncidente = {}) =>
   Promise.all(
     (
       await repo().find({
-        where: filtros.estado ? { estado: filtros.estado } : {},
+        where: {
+          ...(estado && { estado }),
+          ...(reportanteId && { reportante: { id: reportanteId } }),
+          ...(cuadrillaId && { cuadrillaAsignada: { id: cuadrillaId } }),
+        },
         relations: RELACIONES_INCIDENTE,
-        order: { id: 'ASC', ...ORDEN_HISTORIAL },
+        order: { id: 'ASC', ...ORDEN_REGISTROS },
       })
     ).map(aIncidente),
   );
 
 export async function getById(id: number): Promise<Incidente | null> {
-  const fila = await repo().findOne({ where: { id }, relations: RELACIONES_INCIDENTE, order: ORDEN_HISTORIAL });
+  const fila = await repo().findOne({ where: { id }, relations: RELACIONES_INCIDENTE, order: ORDEN_REGISTROS });
   return fila ? aIncidente(fila) : null;
 }
 

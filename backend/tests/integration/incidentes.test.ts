@@ -170,4 +170,31 @@ describe('API de incidentes', () => {
     expect(todos.body).toHaveLength(2);
     expect((await consultar('/api/incidentes?estado=CUALQUIERA')).status).toBe(400);
   });
+
+  it('GET /api/incidentes filtra por reportante y por cuadrilla asignada', async () => {
+    const { ana, bruno, norte, operadora } = escenario;
+    const deAna = (await reportarBache()).body.id;
+    await reportarBache(bruno.usuario);
+    await cambiarEstado(deAna, operadora, { accion: 'VALIDAR' });
+    await cambiarEstado(deAna, operadora, { accion: 'ASIGNAR', cuadrillaId: norte.id });
+
+    const ids = async (ruta: string) => (await consultar(ruta)).body.map((incidente: { id: number }) => incidente.id);
+
+    expect(await ids(`/api/incidentes?reportanteId=${ana.id}`)).toEqual([deAna]);
+    expect(await ids(`/api/incidentes?cuadrillaId=${norte.id}`)).toEqual([deAna]);
+    expect((await consultar('/api/incidentes?cuadrillaId=abc')).status).toBe(400);
+  });
+
+  it('POST /api/incidentes con rutaFoto guarda la foto como evidencia del vecino', async () => {
+    const respuesta = await request(app).post('/api/incidentes').set('Authorization', autorizacion(escenario.ana.usuario)).send({
+      tipoIncidenteId: escenario.bache.id,
+      descripcion: 'Bache con foto',
+      latitud: -34.5986,
+      longitud: -58.4202,
+      rutaFoto: 'fotos/bache-reporte.jpg',
+    });
+
+    expect(respuesta.status).toBe(201);
+    expect(respuesta.body.evidencias).toMatchObject([{ rutaFoto: 'fotos/bache-reporte.jpg', autor: 'vecina.ana' }]);
+  });
 });

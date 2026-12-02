@@ -3,7 +3,7 @@ import type { NombreEstado } from './EstadoIncidente.js';
 import type { Vecino } from './Vecino.js';
 
 /**
- * Entrada de auditoría: quién, qué, cuándo y por qué (C13: registrar siempre al actor).
+ * Entrada de auditoría: quién, qué, cuándo y por qué (siempre se registra el actor).
  * `estadoAnterior` es null solo en el alta del incidente.
  */
 export interface CambioDeEstado {
@@ -20,7 +20,10 @@ export interface Adhesion {
   readonly fecha: Date;
 }
 
-/** Foto (y nota opcional) que deja la cuadrilla al resolver. La foto se guarda en disco; acá va su ruta. */
+/**
+ * Foto (y nota opcional) que deja el vecino al reportar o la cuadrilla al resolver.
+ * La foto se guarda en disco; acá va su ruta.
+ */
 export class Evidencia {
   constructor(
     readonly rutaFoto: string,

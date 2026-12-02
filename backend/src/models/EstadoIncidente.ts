@@ -24,13 +24,13 @@ export class TransicionInvalidaError extends ConflictError {
 }
 
 /**
- * Patrón State (C03 · Patrón State). Cada estado concreto redefine solo las transiciones válidas
+ * Patrón State. Cada estado concreto redefine solo las transiciones válidas
  * desde él; el resto conserva el comportamiento por defecto, que rechaza la acción.
  *
  * El propio estado decide cuál es el siguiente, pero siempre a través de Incidente.cambiarEstado(),
  * que es el único punto que registra la auditoría.
  *
- * Los estados no tienen atributos (stateless, C06): existe una única instancia de cada uno y se
+ * Los estados no tienen atributos (stateless): existe una única instancia de cada uno y se
  * persisten por nombre. Están todos en este archivo para evitar importaciones circulares.
  */
 export abstract class EstadoIncidente {

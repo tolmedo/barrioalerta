@@ -21,6 +21,14 @@ export interface PedidoReporte {
   longitud?: unknown;
   direccion?: string;
   barrio?: string;
+  /** Ruta que devolvió POST /api/fotos. La foto del reporte es opcional. */
+  rutaFoto?: string;
+}
+
+export interface FiltrosIncidentes {
+  estado?: string;
+  reportanteId?: unknown;
+  cuadrillaId?: unknown;
 }
 
 export interface PedidoCambioDeEstado {
@@ -76,7 +84,8 @@ const _crearUbicacion = (latitud: unknown, longitud: unknown, direccion = '', ba
 
 // ─── queries ─────────────────────────────────────────────────────────────────
 
-const getIncidentes = async (estado?: string) => {
+/** Los filtros sirven para la bandeja del operador, "mis reportes" y "mis tareas". */
+const getIncidentes = async ({ estado, reportanteId, cuadrillaId }: FiltrosIncidentes = {}) => {
   if (estado) {
     try {
       EstadoIncidente.desdeNombre(estado);
@@ -84,7 +93,13 @@ const getIncidentes = async (estado?: string) => {
       throw new BadRequestError(`Estado inválido: ${estado}`);
     }
   }
-  return (await incidenteRepo.getAll({ estado })).map(formatearIncidente);
+  return (
+    await incidenteRepo.getAll({
+      estado,
+      reportanteId: reportanteId === undefined ? undefined : validarId(reportanteId, 'El reportanteId'),
+      cuadrillaId: cuadrillaId === undefined ? undefined : validarId(cuadrillaId, 'El cuadrillaId'),
+    })
+  ).map(formatearIncidente);
 };
 
 const getIncidenteById = async (id: unknown) => formatearIncidente(await _buscarIncidente(validarId(id, 'El id')));
@@ -93,7 +108,7 @@ const getIncidenteById = async (id: unknown) => formatearIncidente(await _buscar
 
 /** El reportante es el usuario del token. */
 const reportarIncidente = async (data: PedidoReporte, username: string) => {
-  const { tipoIncidenteId, descripcion, latitud, longitud, direccion, barrio } = data;
+  const { tipoIncidenteId, descripcion, latitud, longitud, direccion, barrio, rutaFoto } = data;
 
   if (!descripcion?.trim()) throw new BadRequestError('La descripción es obligatoria');
 
@@ -105,7 +120,9 @@ const reportarIncidente = async (data: PedidoReporte, username: string) => {
     throw new ForbiddenError('Tu rol no puede reportar incidentes');
   }
 
-  const incidente = Incidente.reportar(tipo, descripcion, ubicacion, vecino, obtenerReloj().ahora());
+  const ahora = obtenerReloj().ahora();
+  const foto = rutaFoto?.trim() ? new Evidencia(rutaFoto, null, vecino.usuario, ahora) : null;
+  const incidente = Incidente.reportar(tipo, descripcion, ubicacion, vecino, ahora, foto);
   await incidenteRepo.save(incidente);
   return formatearIncidente(incidente);
 };

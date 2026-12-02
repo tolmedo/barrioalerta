@@ -1,6 +1,6 @@
 /**
  * Permisos del sistema. Se modelan como enum (lista cerrada conocida al compilar); la limitación es
- * que agregar uno requiere cambiar el código, aceptable para este alcance (C04).
+ * que agregar uno requiere cambiar el código, aceptable para este alcance.
  */
 export enum Permiso {
   REPORTAR_INCIDENTE = 'REPORTAR_INCIDENTE',
@@ -13,7 +13,7 @@ export enum Permiso {
   OPERAR_DEMO = 'OPERAR_DEMO',
 }
 
-/** Medio por el que una persona prefiere recibir notificaciones (enunciado E1: email, SMS y WhatsApp). */
+/** Medio por el que una persona prefiere recibir notificaciones (email, SMS y WhatsApp simulados, o in-app). */
 export enum TipoCanal {
   IN_APP = 'IN_APP',
   EMAIL = 'EMAIL',

@@ -57,8 +57,11 @@ export class Incidente {
     ubicacion: Ubicacion,
     reportante: Vecino,
     ahora: Date,
+    foto: Evidencia | null = null,
   ): Incidente {
-    return new Incidente(tipo, descripcion, ubicacion, reportante, ahora);
+    const incidente = new Incidente(tipo, descripcion, ubicacion, reportante, ahora);
+    if (foto) incidente.agregarEvidencia(foto);
+    return incidente;
   }
 
   /** Rearma un incidente guardado, sin volver a ejecutar las reglas ni los eventos del alta. Lo usa el repositorio. */
@@ -153,7 +156,7 @@ export class Incidente {
   /**
    * Escala como máximo una vez por período de SLA: con un SLA de 48 h, el nivel 1 llega a las 48 h
    * del reporte, el nivel 2 a las 96 h, etc. El escalamiento no es un estado porque no cambia el
-   * comportamiento del incidente (C13: no usar State si el comportamiento no varía).
+   * comportamiento del incidente (no se usa State si el comportamiento no varía).
    */
   debeEscalar(ahora: Date): boolean {
     const proximoEscalamiento = masHoras(this._vencimientoSla, this.tipo.slaHoras * this._nivelEscalamiento);

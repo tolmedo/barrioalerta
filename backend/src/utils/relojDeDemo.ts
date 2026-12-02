@@ -14,7 +14,7 @@ export function inicioDeDemo(): Date {
  * Reloj congelado que solo avanza cuando se le pide. Hace que la demo sea determinística: el paso
  * del tiempo real durante la exposición no dispara escalamientos inesperados.
  *
- * Pendiente H3: endpoints PUT /api/demo/reloj y POST /api/demo/reinicios para el guion.
+ * Pendiente: endpoint para adelantar el reloj desde el panel de demo.
  */
 export class RelojDeDemo implements Reloj {
   private actual: Date;
