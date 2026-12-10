@@ -15,7 +15,6 @@ package "Backend Node + Express (aplicación multimódulo)" {
   [Incidentes\n(agregado, estados, cuadrillas)] as Incidentes
   [Asignación\n(estrategias)] as Asignacion
   [Notificaciones\n(Facade, canales simulados)] as Notificaciones
-  [Importación CSV\n(Template Method)] as Importacion
   [Tarea programada\n(control de SLA)] as Planificador
   [Demo\n(RelojDeDemo)] as Demo
   [Repositorios\n(ORM)] as Repos
@@ -33,22 +32,19 @@ package "Backend Node + Express (aplicación multimódulo)" {
   API ..> Identidad
   API ..> Incidentes
   API ..> Asignacion
-  API ..> Importacion
   Asignacion ..> Incidentes
-  Importacion ..> Identidad
   Planificador ..> Incidentes
   Incidentes ..> Identidad
   Incidentes ..> Repos
   Identidad ..> Repos
+  Notificaciones ..> Repos
 }
 
 database "PostgreSQL 16" as DB
-database "MongoDB 8\n(notificaciones)" as Mongo
 folder "Fotos\n(./data/fotos)" as Fotos
 
 SPA ..> HTTP
 Repos ..> DB : ORM
-Notificaciones ..> Mongo : ODM (Mongoose)
 Incidentes ..> Fotos
 
 note bottom of Asignacion

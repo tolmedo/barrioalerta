@@ -14,7 +14,7 @@ import { Bandeja } from './pages/operador/Bandeja'
 import { MisReportes } from './pages/vecino/MisReportes'
 import { Reportar } from './pages/vecino/Reportar'
 
-const PANTALLAS_ADMIN = ['Tipos y SLA', 'Cuadrillas', 'Importar vecinos (CSV)', 'Notificaciones simuladas', 'Panel de demo (reloj)']
+const PANTALLAS_ADMIN = ['Notificaciones simuladas', 'Panel de demo (reloj)']
 
 export function App() {
   return (

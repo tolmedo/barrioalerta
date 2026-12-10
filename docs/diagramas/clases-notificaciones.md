@@ -60,7 +60,7 @@ class BandejaDeSimulacion {
   +enviadas() Notificacion[]
 }
 class RepositorioNotificaciones {
-  <<interface · Mongoose/MongoDB>>
+  <<interface · PostgreSQL (ORM)>>
   +guardar(notificacion: Notificacion)
   +noLeidasDe(usuario: Usuario) Notificacion[]
 }
@@ -86,5 +86,5 @@ CanalWhatsAppSimulado --> BandejaDeSimulacion
 - **Facade**: `ServicioNotificaciones` es el único punto de entrada. Los listeners no saben de canales ni de plantillas.
 - **Adapter**: los canales simulados tienen la misma interfaz que tendría un proveedor real. Para pasar a WhatsApp real alcanza con otra implementación de `CanalNotificacion`.
 - **Simple Factory**: la elección del canal según la preferencia del vecino está en un solo lugar.
-- **Persistencia en MongoDB**: `RepositorioNotificaciones` se implementa con Mongoose. El documento está en [der.md](der.md).
+- **Persistencia en PostgreSQL**: `RepositorioNotificaciones` se implementa con el ORM, en la tabla `notificacion`. Está en [der.md](der.md).
 - In-app siempre se envía; además se usa el canal preferido del vecino si es distinto.

@@ -6,8 +6,8 @@
 - [ ] Notebooks cargadas + cargadores + adaptador HDMI/USB-C + mouse.
 
 ## 30 minutos antes
-- [ ] Servicios de PostgreSQL y MongoDB corriendo.
-- [ ] Puertos 8080, 5173, 5432 y 27017 libres.
+- [ ] Servicio de PostgreSQL corriendo.
+- [ ] Puertos 8080, 5173 y 5432 libres.
 - [ ] Datos de la demo recargados (`npm run seed` en backend).
 - [ ] Backend en modo demo (`npm run demo`) y frontend (`npm run dev`) levantados; login demo OK.
 - [ ] Navegador con perfil limpio, zoom 110 %, pestañas: landing, panel admin, vista de cuadrilla.

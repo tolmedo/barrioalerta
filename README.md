@@ -10,7 +10,7 @@ El lineamiento completo del trabajo está en [`LINEAMIENTO_TP_DSI.md`](LINEAMIEN
 
 | Capa | Tecnología |
 |---|---|
-| Backend | Node.js 22 · TypeScript · Express 5 · PostgreSQL 16 · MongoDB 8 (notificaciones) |
+| Backend | Node.js 22 · TypeScript · Express 5 · PostgreSQL 16 |
 | Frontend | React · TypeScript · Vite · MUI (Material Design) · react-leaflet |
 | Tests | Vitest · Supertest |
 
@@ -20,7 +20,6 @@ El lineamiento completo del trabajo está en [`LINEAMIENTO_TP_DSI.md`](LINEAMIEN
 - **PostgreSQL 16**, con base, usuario y contraseña `barrioalerta`. Dos opciones:
   - nativo (instalador oficial para Windows), y después crear la base con [`backend/db/crear-base.sql`](backend/db/crear-base.sql);
   - Docker Desktop (`docker compose up -d`), que necesita WSL 2 habilitado.
-- **MongoDB 8 Community** (para las notificaciones), sin usuario ni contraseña, en el puerto 27017. Nativo (instalador oficial para Windows, como servicio) o con el mismo `docker compose up -d`.
 
 ## Tests
 
@@ -41,7 +40,7 @@ barrioalerta/
 │   │   ├── routes/          endpoints por recurso
 │   │   ├── controllers/     leen el pedido HTTP y llaman al servicio
 │   │   ├── services/        casos de uso: orquestan modelos y repositorios
-│   │   ├── repositories/    acceso a PostgreSQL (ORM) y MongoDB (Mongoose)
+│   │   ├── repositories/    acceso a PostgreSQL (ORM)
 │   │   ├── models/          dominio: Incidente, estados (State), cuadrillas, estrategias (Strategy)
 │   │   ├── errors/          AppError y sus subclases con código HTTP
 │   │   ├── middlewares/     manejo de errores y rutas inexistentes
@@ -50,11 +49,11 @@ barrioalerta/
 ├── frontend/                React + Vite + MUI
 │   └── src/                 api/, hooks/, pages/, components/, styles/, utils/
 ├── docs/                    justificaciones de diseño y diagramas
-├── demo/                    guion, checklist, ensayos, seed, script de reset
+├── demo/                    guion y checklist
 └── docker-compose.yml
 ```
 
-Pendientes: notificaciones (Observer, Facade, Adapter: email, SMS y WhatsApp simulados) e importación CSV de más de 10.000 filas (Template Method). Cada una va a tener sus archivos en las capas, por ejemplo services/notificacionService.ts y repositories/notificacionRepository.ts.
+Pendientes: notificaciones (Observer, Facade, Adapter: email, SMS y WhatsApp simulados). Van a tener sus archivos en las capas, por ejemplo services/notificacionService.ts y repositories/notificacionRepository.ts.
 
 ## Estado
 

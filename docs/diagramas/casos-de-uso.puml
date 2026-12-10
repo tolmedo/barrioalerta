@@ -45,7 +45,6 @@ rectangle "BarrioAlerta" {
   package "Administración" {
     usecase "Configurar tipos y SLA" as UC_Tipos
     usecase "Gestionar cuadrillas" as UC_Cuadrillas
-    usecase "Importar padrón de vecinos (CSV)" as UC_Importar
   }
 
   package "Procesos automáticos" {
@@ -73,7 +72,6 @@ Cuadrilla --> UC_Resolver
 
 Admin --> UC_Tipos
 Admin --> UC_Cuadrillas
-Admin --> UC_Importar
 
 Reloj --> UC_Escalar
 

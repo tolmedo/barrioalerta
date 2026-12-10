@@ -22,6 +22,8 @@ erDiagram
   INCIDENTE ||--o{ ADHESION : recibe
   VECINO ||--o{ ADHESION : realiza
   INCIDENTE ||--o{ EVIDENCIA : tiene
+  USUARIO ||--o{ NOTIFICACION : recibe
+  INCIDENTE ||--o{ NOTIFICACION : origina
 
   ROL {
     bigint id PK
@@ -105,6 +107,15 @@ erDiagram
     bigint autor_id FK
     timestamp fecha
   }
+  NOTIFICACION {
+    bigint id PK
+    bigint destinatario_id FK "usuario"
+    bigint incidente_id FK
+    varchar canal "enum TipoCanal"
+    text mensaje
+    timestamp fecha
+    boolean leida
+  }
 ```
 
 ## Decisiones de mapeo
@@ -118,27 +129,4 @@ erDiagram
 | Índices: `incidente(estado)`, `incidente(latitud, longitud)`, `incidente(tipo_incidente_id, estado)`, `cambio_de_estado(incidente_id, orden)` | Consultas del mapa por caja delimitadora, de la bandeja por tipo y estado, y del historial ordenado |
 | `CAMBIO_DE_ESTADO.orden` | Conserva el orden de la lista `historial` |
 | Sin herencia en tablas | `TipoIncidente` es un Type Object; no hay jerarquía que mapear |
-
-## MongoDB — colección `notificaciones` (módulo Notificaciones)
-
-Un documento por notificación enviada. Se guarda con Mongoose (ODM).
-
-```json
-{
-  "_id": "ObjectId",
-  "destinatario": { "username": "vecina.ana", "nombre": "Ana" },
-  "canal": "WHATSAPP",
-  "mensaje": "Tu reclamo #101 fue asignado a la cuadrilla Norte",
-  "incidente": { "id": 101, "tipo": "Bache", "estado": "ASIGNADO" },
-  "evento": "EstadoIncidenteCambiado",
-  "fecha": "2026-12-07T13:05:00Z",
-  "leida": false
-}
-```
-
-| Decisión | Justificación |
-|---|---|
-| Base documental para Notificaciones | Cada notificación es un registro independiente que solo se agrega y se lee por destinatario; no participa de relaciones que haya que mantener íntegras. |
-| Destinatario e incidente **copiados** dentro del documento (no referencias) | La campana muestra la notificación sin consultar PostgreSQL. Es una foto del momento del envío: si el incidente cambia después, la notificación no debe cambiar. |
-| Índice `{ "destinatario.username": 1, "leida": 1, "fecha": -1 }` | Consulta de la campana: no leídas de un usuario, las más nuevas primero. |
-| Sin claves foráneas hacia PostgreSQL | Es el costo de separar bases: la consistencia la cuida el servicio de aplicación, que crea la notificación a partir del evento. |
+| `NOTIFICACION` en la misma base, con índice `(destinatario_id, leida, fecha)` | Una sola base que levantar en la demo. El índice resuelve la consulta de la campana: no leídas de un usuario, las más nuevas primero |

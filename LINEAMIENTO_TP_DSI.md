@@ -24,7 +24,6 @@
 | M8 | Notificaciones por eventos: in-app + email, SMS y WhatsApp simulados |
 | M9 | SLA por tipo + tarea programada de escalamiento, con **reloj de demo** |
 | M10 | Mapa público (sin datos personales) y mapa operativo |
-| M11 | Importación del padrón de vecinos por CSV (10.000 filas) |
 | M12 | Panel admin: tipos de incidente y SLA, cuadrillas, bandeja de notificaciones simuladas |
 
 ---
@@ -37,7 +36,7 @@
 | **Vecino** | Reporta, adhiere, sigue sus reclamos, confirma o reabre (7 días), elige su canal de notificación |
 | **Operador municipal** | Valida, rechaza (con motivo), marca duplicados y asigna cuadrillas |
 | **Miembro de cuadrilla** | Inicia y resuelve con foto los incidentes de su cuadrilla |
-| **Administrador** | Configura tipos y SLA, cuadrillas; importa el padrón de vecinos |
+| **Administrador** | Configura tipos y SLA, cuadrillas |
 | **Reloj** (secundario) | Escala los incidentes con el SLA vencido |
 
 Operador y Administrador no son clases de dominio: son un `Usuario` con un rol.
@@ -64,10 +63,10 @@ El resumen con ventajas y costos de cada una está en [`docs/justificaciones.md`
 - **D3. State** para el ciclo de vida. Cada estado redefine solo sus transiciones; el resto se rechaza (HTTP 409). El cambio pasa siempre por `Incidente.cambiarEstado`, el único que agrega al historial. El escalamiento **no** es un estado, porque no cambia el comportamiento.
 - **D4. Strategy** para los dos algoritmos de asignación: por cercanía y por menor carga. Agregar un criterio es agregar una clase. La UI muestra las dos propuestas lado a lado.
 - **D5. Eventos de dominio**: el incidente registra eventos y el servicio los publica después de guardar. Notificaciones se suscribe; el incidente no lo conoce. `ServicioNotificaciones` es un Facade y los canales son Adapters elegidos por una Simple Factory.
-- **D6. Persistencia:** PostgreSQL con ORM; desnormalización de `estado` y `cantidad_adhesiones`; fotos en disco. Notificaciones en **MongoDB con Mongoose** como ODM: cada notificación es un documento independiente que se agrega y se lee por destinatario.
+- **D6. Persistencia:** PostgreSQL con ORM; desnormalización de `estado` y `cantidad_adhesiones`; fotos en disco. Las notificaciones también van en PostgreSQL, en su propia tabla: una fila por notificación enviada, que se lee por destinatario.
 - **D7. Reloj inyectado**: todo lo que usa "la hora actual" recibe un `Reloj`. En la demo, un `RelojDeDemo` congelado que solo avanza con un botón ("+48 h"), así el SLA vence cuando lo decidimos.
 
-**API REST**: recursos sin verbos en la URL, códigos HTTP correctos y nunca 200 con error. Por ejemplo: `POST /api/incidentes`, `POST /api/incidentes/{id}/cambios-de-estado`, `GET /api/incidentes/{id}/propuestas-asignacion?estrategia=`, `POST /api/importaciones`. Colección de Postman.
+**API REST**: recursos sin verbos en la URL, códigos HTTP correctos y nunca 200 con error. Por ejemplo: `POST /api/incidentes`, `POST /api/incidentes/{id}/cambios-de-estado`, `GET /api/incidentes/{id}/propuestas-asignacion?estrategia=`. Colección de Postman.
 
 ---
 
@@ -94,7 +93,7 @@ Están en [`docs/diagramas/`](docs/diagramas/README.md).
 | Vecino | Mapa con botón "Sumarme" en cada reclamo; reportar (3 pasos); detalle con línea de tiempo del historial; notificaciones |
 | Operador | Bandeja por estado; modal de asignación con las dos propuestas |
 | Cuadrilla | Mis tareas; resolver con foto |
-| Admin | Importar CSV; bandeja de notificaciones simuladas; panel de demo (reloj) |
+| Admin | Bandeja de notificaciones simuladas; panel de demo (reloj) |
 
 ---
 
@@ -105,7 +104,7 @@ Están en [`docs/diagramas/`](docs/diagramas/README.md).
 | **H0 — Concepción** | Diagramas v0, bocetos de baja fidelidad, repo y CI | --- |
 | **H1 — Recorrido completo** | Reportar → validar → asignar (manual) → iniciar → resolver → cerrar, con PostgreSQL, login con token y mapa | --- |
 | **H2 — Algoritmos y gestión** | 2 estrategias de asignación + modal de propuestas; sumarse desde el mapa; ABM de tipos y cuadrillas | Las dos estrategias proponen cuadrillas distintas para el mismo incidente |
-| **H3 — Eventos y tiempo** | Notificaciones (canales simulados); tarea programada de SLA + reloj de demo; importación CSV de 10.000 vecinos | Asignar notifica al vecino; "+48 h" escala el incidente correcto |
+| **H3 — Eventos y tiempo** | Notificaciones (canales simulados); tarea programada de SLA + reloj de demo | Asignar notifica al vecino; "+48 h" escala el incidente correcto |
 | **H4 — Pulido** | UI de las pantallas del guion; accesibilidad; diagramas finales; tag `v1.0-demo` | --- |
 | **H5 — Ensayo** | Ensayos cronometrados, video de respaldo, slides, preguntas | ≥ 10 ensayos; los 3 últimos sin falla; entre 11 y 13 min |
 
@@ -114,5 +113,5 @@ Están en [`docs/diagramas/`](docs/diagramas/README.md).
 ## 8. Demo
 
 - **Guion minuto a minuto:** [`demo/guion.md`](demo/guion.md) (objetivo: 12 min + 3 de margen). Si un paso falla no se reintenta: se sigue desde un incidente de respaldo que ya está en el estado siguiente.
-- **Datos precargados:** [`demo/seed/README.md`](demo/seed/README.md): 7 usuarios demo, 5 tipos, 3 cuadrillas con cargas distintas (para que las dos estrategias propongan cuadrillas distintas), ~60 incidentes y 10.000 vecinos importados por CSV.
+- **Datos precargados:** los carga `npm run seed` ([`backend/src/db/seed.ts`](backend/src/db/seed.ts)): usuarios demo, 5 tipos, 3 cuadrillas con cargas distintas (para que las dos estrategias propongan cuadrillas distintas) e incidentes en todos los estados.
 - **Checklist del día:** [`demo/checklist.md`](demo/checklist.md).
