@@ -10,7 +10,7 @@ import * as tipoIncidenteRepository from '../../src/repositories/tipoIncidenteRe
 import * as usuarioRepository from '../../src/repositories/usuarioRepository.js';
 import * as vecinoRepository from '../../src/repositories/vecinoRepository.js';
 import { generarToken } from '../../src/utils/tokenUtils.js';
-import { ANA, BACHE, BRUNO, MIEMBRO_NORTE, NORTE, OPERADORA } from '../domain/escenario.js';
+import { ADMIN, ANA, BACHE, BRUNO, MIEMBRO_NORTE, NORTE, OPERADORA } from '../domain/escenario.js';
 
 /** Todos los usuarios del escenario tienen esta contraseña. */
 export const CLAVE_DE_PRUEBA = 'clave-de-prueba';
@@ -27,6 +27,7 @@ export interface EscenarioGuardado {
   ana: Vecino;
   bruno: Vecino;
   operadora: Usuario;
+  admin: Usuario;
   miembroNorte: Usuario;
   bache: TipoIncidente;
   norte: Cuadrilla;
@@ -60,9 +61,10 @@ export async function reiniciarBase(): Promise<EscenarioGuardado> {
   const ana = await guardarVecino(ANA);
   const bruno = await guardarVecino(BRUNO);
   const operadora = await guardarUsuario(OPERADORA);
+  const admin = await guardarUsuario(ADMIN);
   const miembroNorte = await guardarUsuario(MIEMBRO_NORTE);
   const bache = await tipoIncidenteRepository.create(BACHE);
   const norte = await cuadrillaRepository.create(new Cuadrilla(NORTE.nombre, NORTE.base, [bache], [miembroNorte]));
 
-  return { ana, bruno, operadora, miembroNorte, bache, norte };
+  return { ana, bruno, operadora, admin, miembroNorte, bache, norte };
 }

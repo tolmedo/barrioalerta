@@ -2,10 +2,10 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { Box, Container } from '@mui/material'
 
 import { Header } from './components/headers/Header'
-import { EnConstruccion } from './components/layout/EnConstruccion'
 import { NoAutorizado } from './components/layout/NoAutorizado'
 import { PrivateRoute } from './components/layout/PrivateRoute'
 
+import { PanelAdmin } from './pages/admin/PanelAdmin'
 import { MisTareas } from './pages/cuadrilla/MisTareas'
 import { Home } from './pages/home/Home'
 import { DetalleIncidente } from './pages/incidentes/DetalleIncidente'
@@ -13,8 +13,6 @@ import { Login } from './pages/login/Login'
 import { Bandeja } from './pages/operador/Bandeja'
 import { MisReportes } from './pages/vecino/MisReportes'
 import { Reportar } from './pages/vecino/Reportar'
-
-const PANTALLAS_ADMIN = ['Notificaciones simuladas', 'Panel de demo (reloj)']
 
 export function App() {
   return (
@@ -41,7 +39,7 @@ export function App() {
           <Route path="/cuadrilla/incidentes/:id" element={<PrivateRoute rolRequerido="CUADRILLA"><DetalleIncidente rutaBase="/cuadrilla" /></PrivateRoute>} />
 
           {/* Admin */}
-          <Route path="/admin" element={<PrivateRoute rolRequerido="ADMIN"><EnConstruccion titulo="Admin" pantallas={PANTALLAS_ADMIN} /></PrivateRoute>} />
+          <Route path="/admin" element={<PrivateRoute rolRequerido="ADMIN"><PanelAdmin /></PrivateRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

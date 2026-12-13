@@ -6,6 +6,7 @@ import incidenteRoutes from './routes/incidenteRoutes.js';
 import tipoIncidenteRoutes from './routes/tipoIncidenteRoutes.js';
 import cuadrillaRoutes from './routes/cuadrillaRoutes.js';
 import fotoRoutes from './routes/fotoRoutes.js';
+import demoRoutes from './routes/demoRoutes.js';
 
 import { DIR_FOTOS } from './middlewares/subirFoto.js';
 import { notFoundHandler } from './middlewares/notFoundHandler.js';
@@ -28,6 +29,7 @@ app.use('/api/incidentes', verificarToken, incidenteRoutes);
 app.use('/api/tipos-incidente', verificarToken, tipoIncidenteRoutes);
 app.use('/api/cuadrillas', verificarToken, cuadrillaRoutes);
 app.use('/api/fotos', verificarToken, fotoRoutes);
+app.use('/api/demo', verificarToken, demoRoutes);
 
 app.use(notFoundHandler);
 app.use(errorLogger);

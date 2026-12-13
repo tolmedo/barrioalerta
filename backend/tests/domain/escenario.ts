@@ -17,8 +17,10 @@ export const INICIO = new Date('2026-12-07T10:00:00-03:00');
 const ROL_VECINO = new Rol('VECINO', [Permiso.REPORTAR_INCIDENTE, Permiso.ADHERIR_INCIDENTE]);
 const ROL_OPERADOR = new Rol('OPERADOR', [Permiso.GESTIONAR_INCIDENTES, Permiso.ASIGNAR_CUADRILLAS]);
 const ROL_CUADRILLA = new Rol('CUADRILLA', [Permiso.EJECUTAR_TRABAJOS]);
+const ROL_ADMIN = new Rol('ADMIN', [Permiso.ADMINISTRAR_CONFIGURACION, Permiso.OPERAR_DEMO]);
 
 export const OPERADORA = new Usuario('operadora.carla', ROL_OPERADOR);
+export const ADMIN = new Usuario('admin', ROL_ADMIN);
 export const MIEMBRO_NORTE = new Usuario('cuadrilla.norte.1', ROL_CUADRILLA);
 export const MIEMBRO_LUMINARIAS = new Usuario('cuadrilla.luminarias.1', ROL_CUADRILLA);
 
