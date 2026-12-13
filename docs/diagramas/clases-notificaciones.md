@@ -1,90 +1,91 @@
 # Diagrama de clases — Módulo Notificaciones
 
-**Estado:** propuesto. Este módulo depende de Incidentes, porque escucha sus eventos. Incidentes **no** lo conoce.
+**Estado:** implementado (`backend/src/models/Notificacion.ts` y `backend/src/services/`). Este módulo depende de Incidentes, porque escucha sus eventos. Incidentes **no** lo conoce.
 
 ```mermaid
 classDiagram
 direction LR
 
-class NotificarInteresadosListener {
-  <<suscriptor de eventos>>
-  +alCambiarEstado(evento: EstadoIncidenteCambiado)
-  +alEscalar(evento: IncidenteEscalado)
-  +alAdherir(evento: AdhesionRegistrada)
+class PublicadorDeEventos {
+  <<Observer · sujeto>>
+  +suscribir(suscriptor)
+  +publicar(eventos: EventoDominio[])
+}
+class notificarInteresados {
+  <<Observer · suscriptor>>
+  +notificarInteresados(evento: EventoDominio)
 }
 class ServicioNotificaciones {
-  <<Facade>>
-  +notificarCambioDeEstado(evento: EstadoIncidenteCambiado)
-  +notificarEscalamiento(evento: IncidenteEscalado)
-  -destinatariosDe(incidente: Incidente) Vecino[]
-  -enviar(notificacion: Notificacion)
+  <<Facade · notificacionService>>
+  +notificar(vecino, incidente, mensaje, ahora)
 }
 class Notificacion {
   -id: number
   -destinatario: Usuario
   -canal: TipoCanal
   -mensaje: string
+  -incidenteId: number
   -fecha: Date
   -leida: boolean
   +marcarLeida()
-}
-class PlantillaDeMensaje {
-  +para(evento: EventoDominio) string
+  +esPara(usuario: Usuario) boolean
 }
 class CanalNotificacion {
   <<interface>>
   +tipo: TipoCanal
   +enviar(notificacion: Notificacion)
 }
-class CanalInApp {
-  +enviar(notificacion: Notificacion)
-}
-class CanalEmailSimulado {
+class CanalInApp
+class CanalEmail {
   <<Adapter>>
-  +enviar(notificacion: Notificacion)
 }
-class CanalSmsSimulado {
+class CanalSms {
   <<Adapter>>
-  +enviar(notificacion: Notificacion)
 }
-class CanalWhatsAppSimulado {
+class CanalWhatsApp {
   <<Adapter>>
-  +enviar(notificacion: Notificacion)
 }
-class CanalNotificacionFactory {
+class ServidorDeCorreoSimulado {
+  +enviarCorreo(para, asunto, cuerpo)
+}
+class GatewaySmsSimulado {
+  +enviarSms(destino, texto)
+}
+class ApiWhatsAppSimulada {
+  +enviarMensaje(destinatario, plantilla, parametros)
+}
+class FabricaDeCanales {
   <<Simple Factory>>
-  +crear(tipo: TipoCanal) CanalNotificacion
-}
-class BandejaDeSimulacion {
-  +registrar(canal: TipoCanal, notificacion: Notificacion)
-  +enviadas() Notificacion[]
+  +crearCanal(tipo: TipoCanal) CanalNotificacion
 }
 class RepositorioNotificaciones {
-  <<interface · PostgreSQL (ORM)>>
-  +guardar(notificacion: Notificacion)
-  +noLeidasDe(usuario: Usuario) Notificacion[]
+  <<PostgreSQL (ORM)>>
+  +save(notificacion: Notificacion)
+  +getInAppDe(usuario: Usuario) Notificacion[]
+  +getSimuladas() Notificacion[]
 }
 
-NotificarInteresadosListener --> ServicioNotificaciones
-ServicioNotificaciones --> PlantillaDeMensaje
-ServicioNotificaciones --> CanalNotificacionFactory
+PublicadorDeEventos o-- notificarInteresados : suscriptores
+notificarInteresados --> ServicioNotificaciones
+ServicioNotificaciones --> FabricaDeCanales
 ServicioNotificaciones --> RepositorioNotificaciones
 ServicioNotificaciones ..> Notificacion : crea
-CanalNotificacionFactory ..> CanalNotificacion : crea
+FabricaDeCanales ..> CanalNotificacion : crea
 CanalNotificacion <|.. CanalInApp
-CanalNotificacion <|.. CanalEmailSimulado
-CanalNotificacion <|.. CanalSmsSimulado
-CanalNotificacion <|.. CanalWhatsAppSimulado
-CanalEmailSimulado --> BandejaDeSimulacion
-CanalSmsSimulado --> BandejaDeSimulacion
-CanalWhatsAppSimulado --> BandejaDeSimulacion
+CanalNotificacion <|.. CanalEmail
+CanalNotificacion <|.. CanalSms
+CanalNotificacion <|.. CanalWhatsApp
+CanalEmail --> ServidorDeCorreoSimulado
+CanalSms --> GatewaySmsSimulado
+CanalWhatsApp --> ApiWhatsAppSimulada
 ```
 
 ## Decisiones
 
-- **Observer → suscripción a eventos**. El servicio de aplicación publica los eventos recién después de guardar el incidente, y el envío no bloquea la respuesta. Si un canal falla, la operación del operador no se revierte.
-- **Facade**: `ServicioNotificaciones` es el único punto de entrada. Los listeners no saben de canales ni de plantillas.
-- **Adapter**: los canales simulados tienen la misma interfaz que tendría un proveedor real. Para pasar a WhatsApp real alcanza con otra implementación de `CanalNotificacion`.
-- **Simple Factory**: la elección del canal según la preferencia del vecino está en un solo lugar.
-- **Persistencia en PostgreSQL**: `RepositorioNotificaciones` se implementa con el ORM, en la tabla `notificacion`. Está en [der.md](der.md).
+- **Observer → suscripción a eventos**. El incidente acumula eventos y el servicio los publica recién después de guardarlo. `notificarInteresados` se suscribe en `app.ts`. Si un suscriptor o un canal falla, se registra el error y la operación del usuario no se revierte.
+- **A quién se avisa**: en cada cambio de estado, a quien reportó y a quienes se sumaron, salvo a quien hizo el cambio. Cuando el reclamo se escala, a quien lo reportó.
+- **Facade**: `notificar` es el único punto de entrada. Quien lo llama no sabe de canales.
+- **Adapter**: cada canal traduce una `Notificacion` a la interfaz de su proveedor simulado, que es distinta en cada uno. Para pasar a un proveedor real alcanza con otro adapter.
+- **Simple Factory**: `crearCanal` es el único lugar que sabe qué clase atiende cada canal.
+- **Persistencia en PostgreSQL**: una fila por canal en la tabla `notificacion` ([der.md](der.md)). Las in-app son las de la campana; las de email, SMS y WhatsApp forman la bandeja de envíos simulados del admin.
 - In-app siempre se envía; además se usa el canal preferido del vecino si es distinto.

@@ -8,7 +8,11 @@ import { formatearFecha } from '../../utils/incidentes'
 const HORAS_POR_AVANCE = 48
 
 /** Reloj de demo: muestra la hora del sistema, la adelanta y controla los SLA con la hora nueva. */
-export function PanelDemo() {
+interface Props {
+  onAccion: () => void
+}
+
+export function PanelDemo({ onAccion }: Props) {
   const { datos: reloj, setDatos: setReloj, error: errorReloj } = useConsulta(getReloj, 'reloj', 'No se pudo leer el reloj.')
   const { cargando, error, ejecutar } = usePeticion()
   const [resultado, setResultado] = useState<ResultadoControlSla | null>(null)
@@ -18,6 +22,7 @@ export function PanelDemo() {
     if (respuesta) {
       setResultado(respuesta)
       setReloj({ ahora: respuesta.ahora, modoDemo: respuesta.modoDemo })
+      onAccion()
     }
   }
 

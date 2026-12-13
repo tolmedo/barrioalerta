@@ -2,6 +2,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material'
 import { useAuth } from '../../context/AuthContext'
 import { seccionDelRol } from '../../utils/secciones'
+import { Campana } from './Campana'
 
 export function Header() {
   const { usuario, logout } = useAuth()
@@ -21,6 +22,7 @@ export function Header() {
         <Box component="nav" aria-label="Sesión" sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
           {usuario ? (
             <>
+              {usuario.rol === 'VECINO' && <Campana />}
               <Button color="inherit" component={RouterLink} to={seccionDelRol(usuario.rol).ruta}>
                 {usuario.vecino?.nombre ?? usuario.username} · {seccionDelRol(usuario.rol).titulo}
               </Button>

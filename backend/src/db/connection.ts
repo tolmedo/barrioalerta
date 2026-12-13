@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import { CuadrillaSchema } from './schemas/CuadrillaSchema.js';
+import { NotificacionSchema } from './schemas/NotificacionSchema.js';
 import { AdhesionSchema, CambioDeEstadoSchema, EvidenciaSchema, IncidenteSchema } from './schemas/IncidenteSchema.js';
 import { RolPermisoSchema, RolSchema } from './schemas/RolSchema.js';
 import { TipoIncidenteSchema } from './schemas/TipoIncidenteSchema.js';
@@ -31,6 +32,7 @@ export const AppDataSource = new DataSource({
     CambioDeEstadoSchema,
     AdhesionSchema,
     EvidenciaSchema,
+    NotificacionSchema,
   ],
 });
 

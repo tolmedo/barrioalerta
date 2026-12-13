@@ -1,5 +1,6 @@
 import * as incidenteRepo from '../repositories/incidenteRepository.js';
 import type { NombreEstado } from '../models/EstadoIncidente.js';
+import { publicar } from './publicadorDeEventos.js';
 
 /** Estados en los que corre el SLA. El dominio lo confirma con `debeEscalar`; esto solo evita cargar el resto. */
 const ESTADOS_CON_SLA: readonly NombreEstado[] = ['VALIDADO', 'ASIGNADO', 'EN_CURSO'];
@@ -20,6 +21,7 @@ export const controlarSla = async (ahora: Date): Promise<IncidenteEscalado[]> =>
   for (const incidente of candidatos.filter((candidato) => candidato.debeEscalar(ahora))) {
     incidente.escalar(ahora);
     await incidenteRepo.save(incidente);
+    await publicar(incidente.extraerEventos());
     escalados.push({ id: incidente.id!, nivel: incidente.nivelEscalamiento });
   }
   return escalados.sort((a, b) => a.id - b.id);

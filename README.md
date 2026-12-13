@@ -53,7 +53,7 @@ barrioalerta/
 └── docker-compose.yml
 ```
 
-Pendientes: notificaciones (Observer, Facade, Adapter: email, SMS y WhatsApp simulados). Van a tener sus archivos en las capas, por ejemplo services/notificacionService.ts y repositories/notificacionRepository.ts.
+Las notificaciones (Observer, Facade, Adapter y Simple Factory, con email, SMS y WhatsApp simulados) están en services/notificacionService.ts, services/canales/ y repositories/notificacionRepository.ts.
 
 ## Estado
 

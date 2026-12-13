@@ -12,6 +12,7 @@ import { Evidencia } from '../models/RegistrosIncidente.js';
 import { Ubicacion } from '../models/Ubicacion.js';
 import { formatearIncidente } from '../utils/incidenteUtils.js';
 import { obtenerReloj } from '../utils/reloj.js';
+import { publicar } from './publicadorDeEventos.js';
 import { validarId } from '../utils/validacionesUtils.js';
 
 export interface PedidoReporte {
@@ -124,6 +125,7 @@ const reportarIncidente = async (data: PedidoReporte, username: string) => {
   const foto = rutaFoto?.trim() ? new Evidencia(rutaFoto, null, vecino.usuario, ahora) : null;
   const incidente = Incidente.reportar(tipo, descripcion, ubicacion, vecino, ahora, foto);
   await incidenteRepo.save(incidente);
+  await publicar(incidente.extraerEventos());
   return formatearIncidente(incidente);
 };
 
@@ -183,6 +185,7 @@ const cambiarEstado = async (id: unknown, data: PedidoCambioDeEstado, username: 
   }
 
   await incidenteRepo.save(incidente);
+  await publicar(incidente.extraerEventos());
   return formatearIncidente(incidente);
 };
 
