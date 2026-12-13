@@ -95,3 +95,18 @@ export const cambiarEstado = async (id: number, datos: DatosCambioDeEstado): Pro
   const response = await apiClient.post<Incidente>(`/incidentes/${id}/cambios-de-estado`, datos)
   return response.data
 }
+
+export type NombreEstrategia = 'cercania' | 'menor-carga'
+
+export interface PropuestaAsignacion {
+  cuadrilla: { id: number; nombre: string }
+  score: number
+  justificacion: string
+}
+
+export const getPropuestasAsignacion = async (id: number, estrategia: NombreEstrategia): Promise<PropuestaAsignacion[]> => {
+  const response = await apiClient.get<{ propuestas: PropuestaAsignacion[] }>(`/incidentes/${id}/propuestas-asignacion`, {
+    params: { estrategia },
+  })
+  return response.data.propuestas
+}

@@ -78,6 +78,19 @@ export const getAll = async ({ estado, reportanteId, cuadrillaId }: FiltrosIncid
     ).map(aIncidente),
   );
 
+/** Nombre de la cuadrilla → cantidad de incidentes suyos en alguno de esos estados. Cuenta en la base, sin cargar los incidentes. */
+export const contarPorCuadrilla = async (estados: readonly string[]): Promise<Map<string, number>> => {
+  const filas = await repo()
+    .createQueryBuilder('incidente')
+    .innerJoin('incidente.cuadrillaAsignada', 'cuadrilla')
+    .select('cuadrilla.nombre', 'nombre')
+    .addSelect('COUNT(*)', 'cantidad')
+    .where('incidente.estado IN (:...estados)', { estados })
+    .groupBy('cuadrilla.nombre')
+    .getRawMany<{ nombre: string; cantidad: string }>();
+  return new Map(filas.map((fila) => [fila.nombre, Number(fila.cantidad)]));
+};
+
 export async function getById(id: number): Promise<Incidente | null> {
   const fila = await repo().findOne({ where: { id }, relations: RELACIONES_INCIDENTE, order: ORDEN_REGISTROS });
   return fila ? aIncidente(fila) : null;

@@ -18,6 +18,7 @@ import { useIncidentes } from '../../hooks/useIncidentes'
 import { usePeticion } from '../../hooks/usePeticion'
 import { accionesDelUsuario, ETIQUETA_ACCION, ETIQUETA_ESTADO } from '../../utils/incidentes'
 import { CampoFoto } from '../fotos/CampoFoto'
+import { PropuestasAsignacion } from './PropuestasAsignacion'
 
 interface Props {
   incidente: Incidente
@@ -124,7 +125,7 @@ function DialogoAccion({ accion, incidente, cargando, error, onCerrar, onConfirm
   }
 
   return (
-    <Dialog open onClose={cargando ? undefined : onCerrar} fullWidth maxWidth="sm" aria-labelledby="titulo-dialogo">
+    <Dialog open onClose={cargando ? undefined : onCerrar} fullWidth maxWidth={accion === 'ASIGNAR' ? 'md' : 'sm'} aria-labelledby="titulo-dialogo">
       <DialogTitle id="titulo-dialogo">
         {ETIQUETA_ACCION[accion]} · #{incidente.id}
       </DialogTitle>
@@ -141,7 +142,12 @@ function DialogoAccion({ accion, incidente, cargando, error, onCerrar, onConfirm
               autoFocus
             />
           )}
-          {accion === 'ASIGNAR' && <ElegirCuadrilla incidente={incidente} valor={elegido} onCambiar={setElegido} />}
+          {accion === 'ASIGNAR' && (
+            <>
+              <PropuestasAsignacion incidente={incidente} valor={elegido} onCambiar={setElegido} />
+              <ElegirCuadrilla incidente={incidente} valor={elegido} onCambiar={setElegido} />
+            </>
+          )}
           {accion === 'MARCAR_DUPLICADO' && <ElegirOriginal incidente={incidente} valor={elegido} onCambiar={setElegido} />}
           {accion === 'RESOLVER' && (
             <>
@@ -170,14 +176,14 @@ interface PropsElegir {
   onCambiar: (valor: string) => void
 }
 
-/** Asignación manual: solo cuadrillas con la especialidad del tipo. */
+/** También se puede elegir a mano, entre las cuadrillas con la especialidad del tipo. */
 function ElegirCuadrilla({ incidente, valor, onCambiar }: PropsElegir) {
   const { cuadrillas, cargando, error } = useCuadrillas()
   const aptas = cuadrillas.filter((c) => c.especialidades.some((tipo) => tipo.id === incidente.tipo.id))
 
   if (error) return <Alert severity="error">{error}</Alert>
   return (
-    <TextField select label="Cuadrilla" value={valor} onChange={(e) => onCambiar(e.target.value)} disabled={cargando} required>
+    <TextField select label="O elegir a mano" value={valor} onChange={(e) => onCambiar(e.target.value)} disabled={cargando} required>
       {aptas.map((c) => (
         <MenuItem key={c.id} value={String(c.id)} disabled={c.id === incidente.cuadrillaAsignada?.id}>
           {c.nombre} · {c.base.direccion}

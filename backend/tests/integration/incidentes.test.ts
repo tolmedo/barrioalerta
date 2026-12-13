@@ -197,4 +197,33 @@ describe('API de incidentes', () => {
     expect(respuesta.status).toBe(201);
     expect(respuesta.body.evidencias).toMatchObject([{ rutaFoto: 'fotos/bache-reporte.jpg', autor: 'vecina.ana' }]);
   });
+  it('GET /api/incidentes/:id/propuestas-asignacion propone cuadrillas con la estrategia elegida', async () => {
+    const { body: incidente } = await reportarBache();
+
+    const porCercania = await consultar(`/api/incidentes/${incidente.id}/propuestas-asignacion?estrategia=cercania`);
+    const porMenorCarga = await consultar(`/api/incidentes/${incidente.id}/propuestas-asignacion?estrategia=menor-carga`);
+
+    expect(porCercania.status).toBe(200);
+    expect(porCercania.body).toEqual({
+      estrategia: 'cercania',
+      propuestas: [{ cuadrilla: { id: escenario.norte.id, nombre: 'Norte' }, score: 1, justificacion: 'A 0 m de la base' }],
+    });
+    expect(porMenorCarga.body.propuestas).toEqual([
+      { cuadrilla: { id: escenario.norte.id, nombre: 'Norte' }, score: 1, justificacion: 'Sin incidentes activos' },
+    ]);
+  });
+
+  it('propuestas-asignacion rechaza una estrategia desconocida, un rol sin permiso y un incidente inexistente', async () => {
+    const { body: incidente } = await reportarBache();
+    const ruta = `/api/incidentes/${incidente.id}/propuestas-asignacion`;
+
+    const sinEstrategia = await consultar(`${ruta}?estrategia=al-azar`);
+    const comoVecina = await request(app).get(`${ruta}?estrategia=cercania`).set('Authorization', autorizacion(escenario.ana.usuario));
+    const inexistente = await consultar('/api/incidentes/9999/propuestas-asignacion?estrategia=cercania');
+
+    expect(sinEstrategia.status).toBe(400);
+    expect(sinEstrategia.body.message).toContain('cercania, menor-carga');
+    expect(comoVecina.status).toBe(403);
+    expect(inexistente.status).toBe(404);
+  });
 });

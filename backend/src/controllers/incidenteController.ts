@@ -1,5 +1,6 @@
 import type { RequestHandler } from 'express';
 import { usuarioAutenticado } from '../middlewares/authHandler.js';
+import * as asignacionService from '../services/asignacionService.js';
 import * as service from '../services/incidenteService.js';
 
 const getIncidentes: RequestHandler = async (req, res, next) => {
@@ -33,4 +34,10 @@ const cambiarEstado: RequestHandler = async (req, res, next) => {
   } catch (e) { next(e); }
 };
 
-export { getIncidentes, getIncidenteById, reportarIncidente, cambiarEstado };
+const getPropuestasAsignacion: RequestHandler = async (req, res, next) => {
+  try {
+    res.json(await asignacionService.getPropuestas(req.params.id, req.query.estrategia, usuarioAutenticado(req).username));
+  } catch (e) { next(e); }
+};
+
+export { getIncidentes, getIncidenteById, reportarIncidente, cambiarEstado, getPropuestasAsignacion };
