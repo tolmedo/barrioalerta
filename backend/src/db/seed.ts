@@ -75,13 +75,13 @@ export async function cargarSeed(inicio: Date) {
   // Norte queda cerca de todo pero cargada; Luminarias, lejos pero libre: así las dos estrategias
   // de asignación proponen cuadrillas distintas para una luminaria en Almagro.
   const norte = await cuadrillaRepo.create(
-    new Cuadrilla('Norte', lugar(-34.5975, -58.4195, 'Av. Medrano 1100', 'Almagro'), [bache, luminaria, veredaRota], [miembroNorte]),
+    new Cuadrilla('Norte', lugar(-34.596589, -58.420041, 'Av. Medrano 1100', 'Palermo'), [bache, luminaria, veredaRota], [miembroNorte]),
   );
   const luminarias = await cuadrillaRepo.create(
-    new Cuadrilla('Luminarias', lugar(-34.6037, -58.3816, 'Av. Corrientes y 9 de Julio', 'San Nicolás'), [luminaria], [miembroLuminarias]),
+    new Cuadrilla('Luminarias', lugar(-34.603668, -58.380983, 'Av. Corrientes y 9 de Julio', 'San Nicolás'), [luminaria], [miembroLuminarias]),
   );
   const sur = await cuadrillaRepo.create(
-    new Cuadrilla('Sur', lugar(-34.629, -58.417, 'Av. Boedo 1500', 'Boedo'), [bache, basural, arbolCaido, veredaRota], [miembroSur]),
+    new Cuadrilla('Sur', lugar(-34.631289, -58.415859, 'Av. Boedo 1500', 'Boedo'), [bache, basural, arbolCaido, veredaRota], [miembroSur]),
   );
 
   // ─── incidentes ──────────────────────────────────────────────────────────────
@@ -114,21 +114,21 @@ export async function cargarSeed(inicio: Date) {
   // Incidentes del guion
   await continuarNumeracionEn(101);
   const i101 = validado(
-    reportar(bache, lugar(-34.5986, -58.4202, 'Av. Medrano 950', 'Almagro'), 'Bache profundo en la mano que va al centro', diego, -26),
+    reportar(bache, lugar(-34.598503, -58.420346, 'Av. Medrano 950', 'Almagro'), 'Bache profundo en la mano que va al centro', diego, -26),
     -25,
   );
   i101.adherir(elena, hora(-20));
   i101.adherir(fede, hora(-10));
   await guardar(i101);
   const i102 = await guardar(
-    validado(reportar(luminaria, lugar(-34.6107, -58.4207, 'Av. Rivadavia 3900', 'Almagro'), 'Luminaria apagada en la esquina', bruno, -30), -29),
+    validado(reportar(luminaria, lugar(-34.611515, -58.420871, 'Av. Rivadavia 3900', 'Almagro'), 'Luminaria apagada en la esquina', bruno, -30), -29),
   );
   await guardar(
-    asignado(reportar(luminaria, lugar(-34.604, -58.4128, 'Av. Corrientes 3600', 'Almagro'), 'Poste sin luz frente a la plaza', elena, -50), luminarias, -48),
+    asignado(reportar(luminaria, lugar(-34.603916, -58.415515, 'Av. Corrientes 3600', 'Almagro'), 'Poste sin luz frente a la plaza', elena, -50), luminarias, -48),
   );
   await guardar(
     resuelto(
-      reportar(luminaria, lugar(-34.6045, -58.4105, 'Sarmiento 3300', 'Balvanera'), 'Luminaria intermitente toda la noche', fede, -72),
+      reportar(luminaria, lugar(-34.606436, -58.412309, 'Sarmiento 3300', 'Balvanera'), 'Luminaria intermitente toda la noche', fede, -72),
       luminarias,
       `fotos/${FOTOS_DEL_SEED.luminaria}`,
       -56,
@@ -136,27 +136,27 @@ export async function cargarSeed(inicio: Date) {
   );
 
   await continuarNumeracionEn(110);
-  await guardar(validado(reportar(bache, lugar(-34.606, -58.422, 'Av. Díaz Vélez 4000', 'Almagro'), 'Bache que crece con cada lluvia', bruno, 0), 0));
-  await guardar(validado(reportar(bache, lugar(-34.603, -58.416, 'Billinghurst 600', 'Almagro'), 'Bache sobre la senda peatonal', diego, -72), -71));
+  await guardar(validado(reportar(bache, lugar(-34.608676, -58.422807, 'Av. Díaz Vélez 4000', 'Almagro'), 'Bache que crece con cada lluvia', bruno, 0), 0));
+  await guardar(validado(reportar(bache, lugar(-34.602736, -58.415549, 'Billinghurst 600', 'Almagro'), 'Bache sobre la senda peatonal', diego, -72), -71));
 
   // Carga de las cuadrillas: Norte 4, Luminarias 1 (#103), Sur 2
   await continuarNumeracionEn(200);
-  await guardar(asignado(reportar(bache, lugar(-34.6145, -58.4085, 'Av. Belgrano 3200', 'Balvanera'), 'Bache en la parada del colectivo', elena, -40), norte, -38));
-  await guardar(enCurso(reportar(veredaRota, lugar(-34.599, -58.423, 'Av. Medrano 600', 'Almagro'), 'Baldosas levantadas por una raíz', ana, -100), norte, -90));
-  await guardar(asignado(reportar(bache, lugar(-34.605, -58.404, 'Av. Pueyrredón 500', 'Balvanera'), 'Bache frente a la escuela', fede, -20), norte, -18));
-  await guardar(enCurso(reportar(luminaria, lugar(-34.6062, -58.419, 'Av. Díaz Vélez 3800', 'Almagro'), 'Dos luminarias apagadas en la cuadra', diego, -15), norte, -12));
-  await guardar(asignado(reportar(basural, lugar(-34.623, -58.4165, 'Av. Boedo 800', 'Boedo'), 'Basural en la vereda del baldío', elena, -10), sur, -8));
-  await guardar(enCurso(reportar(arbolCaido, lugar(-34.6205, -58.412, 'Av. Independencia 3500', 'Boedo'), 'Rama caída sobre la calle', fede, -5), sur, -3));
+  await guardar(asignado(reportar(bache, lugar(-34.615412, -58.411036, 'Av. Belgrano 3200', 'Balvanera'), 'Bache en la parada del colectivo', elena, -40), norte, -38));
+  await guardar(enCurso(reportar(veredaRota, lugar(-34.603259, -58.421045, 'Av. Medrano 600', 'Almagro'), 'Baldosas levantadas por una raíz', ana, -100), norte, -90));
+  await guardar(asignado(reportar(bache, lugar(-34.60458, -58.40548, 'Av. Pueyrredón 500', 'Balvanera'), 'Bache frente a la escuela', fede, -20), norte, -18));
+  await guardar(enCurso(reportar(luminaria, lugar(-34.608622, -58.419925, 'Av. Díaz Vélez 3800', 'Almagro'), 'Dos luminarias apagadas en la cuadra', diego, -15), norte, -12));
+  await guardar(asignado(reportar(basural, lugar(-34.622346, -58.416299, 'Av. Boedo 800', 'Boedo'), 'Basural en la vereda del baldío', elena, -10), sur, -8));
+  await guardar(enCurso(reportar(arbolCaido, lugar(-34.620928, -58.414899, 'Av. Independencia 3500', 'Boedo'), 'Rama caída sobre la calle', fede, -5), sur, -3));
 
   // Otros estados, para que la bandeja y "Mis reportes" no estén vacíos
-  await guardar(reportar(bache, lugar(-34.618, -58.4275, 'Av. La Plata 300', 'Almagro'), 'Bache en la bajada del garaje', ana, -3));
-  const rechazado = reportar(basural, lugar(-34.6035, -58.408, 'Sarmiento 3000', 'Balvanera'), 'Basura acumulada en la esquina', bruno, -12);
+  await guardar(reportar(bache, lugar(-34.618187, -58.428468, 'Av. La Plata 300', 'Almagro'), 'Bache en la bajada del garaje', ana, -3));
+  const rechazado = reportar(basural, lugar(-34.606711, -58.408483, 'Sarmiento 3000', 'Balvanera'), 'Basura acumulada en la esquina', bruno, -12);
   rechazado.rechazar(carla, 'Es un contenedor municipal, no un basural', hora(-11));
   await guardar(rechazado);
-  const cerrado = resuelto(reportar(veredaRota, lugar(-34.6255, -58.418, 'Av. Boedo 1200', 'Boedo'), 'Vereda hundida', ana, -200), sur, `fotos/${FOTOS_DEL_SEED.vereda}`, -160);
+  const cerrado = resuelto(reportar(veredaRota, lugar(-34.627776, -58.415825, 'Av. Boedo 1200', 'Boedo'), 'Vereda hundida', ana, -200), sur, `fotos/${FOTOS_DEL_SEED.vereda}`, -160);
   cerrado.cerrar(ana.usuario, hora(-150));
   await guardar(cerrado);
-  const duplicado = reportar(luminaria, lugar(-34.6108, -58.4206, 'Av. Rivadavia 3900', 'Almagro'), 'No hay luz en la esquina', fede, -28);
+  const duplicado = reportar(luminaria, lugar(-34.611515, -58.420871, 'Av. Rivadavia 3900', 'Almagro'), 'No hay luz en la esquina', fede, -28);
   duplicado.marcarDuplicadoDe(i102, carla, hora(-27));
   await guardar(duplicado);
 }
