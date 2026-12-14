@@ -16,6 +16,9 @@ import * as vecinoRepo from '../repositories/vecinoRepository.js';
 import { masHoras } from '../utils/reloj.js';
 import { AppDataSource, ESQUEMA } from './connection.js';
 
+/** Fotos de los incidentes ya resueltos. `npm run seed` las copia desde demo/fotos. */
+export const FOTOS_DEL_SEED = { luminaria: 'luminaria-ok.jpg', vereda: 'vereda-ok.jpg' } as const;
+
 /** Contraseña común de los usuarios demo (no se muestra en las slides). */
 export const CLAVE_DEMO = process.env.CLAVE_DEMO ?? 'demo2026';
 
@@ -127,7 +130,7 @@ export async function cargarSeed(inicio: Date) {
     resuelto(
       reportar(luminaria, lugar(-34.6045, -58.4105, 'Sarmiento 3300', 'Balvanera'), 'Luminaria intermitente toda la noche', fede, -72),
       luminarias,
-      'fotos/luminaria-ok.jpg',
+      `fotos/${FOTOS_DEL_SEED.luminaria}`,
       -56,
     ),
   );
@@ -150,7 +153,7 @@ export async function cargarSeed(inicio: Date) {
   const rechazado = reportar(basural, lugar(-34.6035, -58.408, 'Sarmiento 3000', 'Balvanera'), 'Basura acumulada en la esquina', bruno, -12);
   rechazado.rechazar(carla, 'Es un contenedor municipal, no un basural', hora(-11));
   await guardar(rechazado);
-  const cerrado = resuelto(reportar(veredaRota, lugar(-34.6255, -58.418, 'Av. Boedo 1200', 'Boedo'), 'Vereda hundida', ana, -200), sur, 'fotos/vereda-ok.jpg', -160);
+  const cerrado = resuelto(reportar(veredaRota, lugar(-34.6255, -58.418, 'Av. Boedo 1200', 'Boedo'), 'Vereda hundida', ana, -200), sur, `fotos/${FOTOS_DEL_SEED.vereda}`, -160);
   cerrado.cerrar(ana.usuario, hora(-150));
   await guardar(cerrado);
   const duplicado = reportar(luminaria, lugar(-34.6108, -58.4206, 'Av. Rivadavia 3900', 'Almagro'), 'No hay luz en la esquina', fede, -28);
