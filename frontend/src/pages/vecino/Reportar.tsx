@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import {
   Alert,
+  Autocomplete,
   Box,
   Button,
   Card,
   CardContent,
-  MenuItem,
   Stack,
   Step,
   StepLabel,
@@ -23,9 +23,12 @@ import { MapaUbicacion, type Punto } from '../../components/mapa/MapaUbicacion'
 import { useAuth } from '../../context/AuthContext'
 import { useTiposIncidente } from '../../hooks/useCatalogos'
 import { usePeticion } from '../../hooks/usePeticion'
+import { BARRIOS } from '../../utils/barrios'
 
 const PASOS = ['Qué pasa', 'Dónde', 'Foto y envío']
-const BARRIOS = ['Almagro', 'Balvanera', 'Boedo']
+
+const barrioInicial = (barrio?: string): string | null =>
+  BARRIOS.find((b) => b === barrio) ?? null
 
 /** Reportar en 3 pasos. Cada paso pide lo mínimo y el último muestra un resumen antes de enviar. */
 export function Reportar() {
@@ -39,14 +42,14 @@ export function Reportar() {
   const [descripcion, setDescripcion] = useState('')
   const [punto, setPunto] = useState<Punto | null>(null)
   const [direccion, setDireccion] = useState('')
-  const [barrio, setBarrio] = useState(usuario?.vecino?.barrio ?? BARRIOS[0])
+  const [barrio, setBarrio] = useState<string | null>(barrioInicial(usuario?.vecino?.barrio))
   const [foto, setFoto] = useState<File | null>(null)
 
   const tipo = tipos.find((t) => t.id === tipoId)
-  const pasoCompleto = [!!tipoId && descripcion.trim().length > 0, !!punto, true][paso]
+  const pasoCompleto = [!!tipoId && descripcion.trim().length > 0, !!punto && !!barrio, true][paso]
 
   const enviar = async () => {
-    if (!tipoId || !punto) return
+    if (!tipoId || !punto || !barrio) return
     const reportado = await ejecutar(async () => {
       const rutaFoto = foto ? await subirFoto(foto) : undefined
       return reportarIncidente({
@@ -142,13 +145,14 @@ export function Reportar() {
                 onChange={(e) => setDireccion(e.target.value)}
                 sx={{ flexGrow: 1 }}
               />
-              <TextField select label="Barrio" value={barrio} onChange={(e) => setBarrio(e.target.value)} sx={{ minWidth: 160 }}>
-                {BARRIOS.map((b) => (
-                  <MenuItem key={b} value={b}>
-                    {b}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <Autocomplete
+                options={BARRIOS}
+                value={barrio}
+                onChange={(_e, valor) => setBarrio(valor)}
+                noOptionsText="No hay un barrio con ese nombre"
+                sx={{ minWidth: 220 }}
+                renderInput={(params) => <TextField {...params} label="Barrio" required />}
+              />
             </Stack>
           </Stack>
         )}
